@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Number System Converter</title>
+    
+    <!-- Import Google Font for cursive script -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        cursive: ['"Dancing Script"', 'cursive'], // Add cursive font family
+                    },
+                    keyframes: {
+                        fadeInScale: {
+                            '0%': { opacity: 0, transform: 'scale(0.95)' },
+                            '100%': { opacity: 1, transform: 'scale(1)' },
+                        },
+                        pulseBg: {
+                            '0%, 100%': { backgroundColor: 'rgba(209, 213, 219, 0.2)' },
+                            '50%': { backgroundColor: 'rgba(191, 219, 254, 0.4)' },
+                        }
+                    },
+                    animation: {
+                        fadeInScale: 'fadeInScale 0.5s ease-out forwards',
+                        pulseBg: 'pulseBg 1s ease-in-out',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-image: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%); /* Greenish gradient */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+            padding-top: 100px; /* Add padding to avoid overlap with fixed header */
+        }
+        
+        /* New Header Style */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            /* New 3D gradient: subtle silver/gray */
+            background-image: linear-gradient(to bottom, #f8f9fa 0%, #e9ecef 100%);
+            padding: 1rem;
+            z-index: 100;
+            /* Adjusted shadow for the new color */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-bottom: 1px solid #dee2e6; /* Add a bottom border for more definition */
+        }
+        
+        .header-title {
+            font-family: 'Dancing Script', cursive;
+            color: #000;
+            font-weight: 700; /* Bold */
+            font-style: italic;
+            font-size: 2.25rem; /* 36px */
+            margin: 0;
+            /* Adjusted text shadow for a subtle "engraved" look on the light header */
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .converter-card {
+            animation: fadeInScale 0.6s ease-out forwards;
+            background-image: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+            border: 1px solid #d1fae5;
+        }
+        .animate-result-pulse {
+             animation: pulseBg 0.5s ease-out;
+        }
+        
+        .signature {
+            position: fixed;
+            bottom: 1.5rem; /* 24px */
+            right: 2rem; /* 32px */
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.75rem; /* 28px */
+            font-weight: 700;
+            color: #fff; /* Changed from #000 (Black) to #fff (White) */
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-900">
+
+    <!-- New Header Added -->
+    <header class="top-header">
+        <h1 class="header-title">
+            Number System Converter
+        </h1>
+    </header>
+
+    <div class="converter-card p-8 rounded-3xl shadow-2xl w-full max-w-lg transform translate-y-0 opacity-0">
+        
+        <!-- Changed this from h1 to h2 for better semantics -->
+        <h2 class="text-4xl font-extrabold text-center text-gray-900 mb-8">
+            <span class="block animate-bounce-in-out">🚀</span> Converter
+        </h2>
+
+        <div class="space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="fromSystem" class="block text-sm font-semibold text-gray-700 mb-2">From System</label>
+                    <select id="fromSystem" class="w-full p-3 border border-emerald-300 rounded-xl shadow-md bg-emerald-50 text-gray-900 
+                                                  focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none 
+                                                  transition-all duration-300 ease-in-out hover:border-emerald-400 cursor-pointer">
+                        <option value="10">Decimal</option>
+                        <option value="2">Binary</option>
+                        <option value="8">Octal</option>
+                        <option value="16">Hexadecimal</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="toSystem" class="block text-sm font-semibold text-gray-700 mb-2">To System</label>
+                    <select id="toSystem" class="w-full p-3 border border-emerald-300 rounded-xl shadow-md bg-emerald-50 text-gray-900
+                                                  focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none 
+                                                  transition-all duration-300 ease-in-out hover:border-emerald-400 cursor-pointer">
+                        <option value="2">Binary</option>
+                        <option value="10">Decimal</option>
+                        <option value="8">Octal</option>
+                        <option value="16">Hexadecimal</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="inputValue" class="block text-sm font-semibold text-gray-700 mb-2">Enter Number</label>
+                <input type="text" id="inputValue" placeholder="Type your number here..." 
+                       class="w-full p-3 border border-emerald-300 rounded-xl shadow-md bg-emerald-50 text-gray-900 
+                              focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none 
+                              transition-all duration-300 ease-in-out font-mono text-lg placeholder-gray-500">
+                <p id="errorMessage" class="text-red-600 text-sm mt-2 hidden animate-pulse"></p>
+            </div>
+
+            <div class="border-t-2 border-emerald-100 my-6"></div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Converted Result</label>
+                <div id="outputValue" 
+                     class="w-full p-4 bg-emerald-100 rounded-xl min-h-[60px] flex items-center 
+                            text-gray-900 text-xl font-mono break-all shadow-inner 
+                            transition-all duration-300 ease-in-out">
+                    <!-- Result appears here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Your Name -->
+    <div class="signature">
+        sachin kumar
+    </div>
+
+    <script>
+        const inputValue = document.getElementById('inputValue');
+        const fromSystem = document.getElementById('fromSystem');
+        const toSystem = document.getElementById('toSystem');
+        const outputValue = document.getElementById('outputValue');
+        const errorMessage = document.getElementById('errorMessage');
+        const converterCard = document.querySelector('.converter-card');
+
+        // Trigger the initial fade-in animation for the card
+        converterCard.classList.remove('opacity-0');
+        converterCard.classList.remove('translate-y-0');
+
+        const validationRegex = {
+            '2': /^[01]+(\.[01]+)?$/,
+            '8': /^[0-7]+(\.[0-7]+)?$/,
+            '10': /^[0-9]+(\.[0-9]+)?$/,
+            '16': /^[0-9a-fA-F]+(\.[0-9a-fA-F]+)?$/
+        };
+
+        // Helper function to convert from any base to decimal (handles fractions)
+        function convertToDecimal(value, fromBase) {
+            fromBase = Number(fromBase);
+            if (!value.includes('.')) {
+                // Use BigInt for whole numbers for precision
+                if (fromBase === 10) return BigInt(value);
+                if (fromBase === 2) return BigInt(`0b${value}`);
+                if (fromBase === 8) return BigInt(`0o${value}`);
+                if (fromBase === 16) return BigInt(`0x${value}`);
+            }
+
+            // Handle fractional numbers
+            const parts = value.split('.');
+            const integerPart = parts[0] || "0";
+            const fractionalPart = parts[1] || "";
+
+            let decimalInteger;
+            if (fromBase === 10) decimalInteger = BigInt(integerPart);
+            else if (fromBase === 2) decimalInteger = BigInt(`0b${integerPart}`);
+            else if (fromBase === 8) decimalInteger = BigInt(`0o${integerPart}`);
+            else if (fromBase === 16) decimalInteger = BigInt(`0x${integerPart}`);
+            
+            let decimalFraction = 0.0;
+            for (let i = 0; i < fractionalPart.length; i++) {
+                const digit = parseInt(fractionalPart[i], fromBase);
+                decimalFraction += digit / Math.pow(fromBase, i + 1);
+            }
+            
+            // Return a standard Number (float)
+            return Number(decimalInteger) + decimalFraction;
+        }
+        
+        // Helper function to convert from decimal to any base (handles fractions)
+        function convertFromDecimal(decimalValue, toBase) {
+            toBase = Number(toBase);
+            // Handle BigInt (whole numbers)
+            if (typeof decimalValue === 'bigint') {
+                return decimalValue.toString(toBase);
+            }
+
+            // Handle fractional numbers
+            let integerPart = Math.trunc(decimalValue);
+            let fractionalPart = decimalValue - integerPart;
+            
+            let resultInteger = integerPart.toString(toBase);
+
+            if (fractionalPart === 0) {
+                return resultInteger;
+            }
+
+            let resultFraction = "";
+            const precision = 16; // Limit precision to 16 places
+
+            for (let i = 0; i < precision; i++) {
+                fractionalPart *= toBase;
+                let digit = Math.trunc(fractionalPart);
+                resultFraction += digit.toString(toBase);
+                fractionalPart -= digit;
+
+                if (fractionalPart === 0) {
+                    break;
+                }
+            }
+            
+            return resultInteger + "." + resultFraction;
+        }
+
+        function convertNumber() {
+            const value = inputValue.value.trim().replace(/^0+/, '0') || '0'; // Handle leading zeros, default to 0
+            if (value === '0') {
+                 if(inputValue.value.trim() === '') {
+                    outputValue.textContent = '';
+                    errorMessage.classList.add('hidden');
+                    return;
+                 }
+                 if(inputValue.value.trim().startsWith('.')) {
+                    // value is something like ".01"
+                 } else if (inputValue.value.trim() !== '0') {
+                    // value was like "007"
+                    inputValue.value = inputValue.value.trim().replace(/^0+/, '') || '0';
+                    if (inputValue.value.startsWith('.')) inputValue.value = '0' + inputValue.value;
+                 }
+            }
+            
+
+            const fromBase = parseInt(fromSystem.value);
+            const toBase = parseInt(toSystem.value);
+
+            // Clear previous animation and content
+            outputValue.classList.remove('animate-result-pulse');
+            outputValue.textContent = '';
+            errorMessage.classList.add('hidden');
+
+            if (value === '' && inputValue.value.trim() !== '.') {
+                return;
+            }
+            
+            let displayValue = value;
+            if(displayValue.startsWith('.')) displayValue = '0' + displayValue;
+            if(displayValue.endsWith('.')) displayFailure = true;
+
+
+            if (!validationRegex[fromBase].test(displayValue)) {
+                showError(`Invalid input for ${fromSystem.options[fromSystem.selectedIndex].text} system.`);
+                return;
+            }
+
+            try {
+                // Step 1: Convert from the 'fromBase' to a decimal value
+                const decimalValue = convertToDecimal(displayValue, fromBase);
+                
+                // Step 2: Convert from the decimal value to the 'toBase'
+                let result = convertFromDecimal(decimalValue, toBase);
+
+                outputValue.textContent = result.toUpperCase();
+                
+                // Trigger animation on successful update
+                outputValue.classList.add('animate-result-pulse');
+
+            } catch (error) {
+                console.error("Conversion error:", error);
+                showError("Error during conversion. The number might be invalid.");
+            }
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        // Add event listeners
+        inputValue.addEventListener('input', convertNumber);
+        fromSystem.addEventListener('change', convertNumber);
+        toSystem.addEventListener('change', convertNumber);
+
+        // Initial conversion on load for default values
+        convertNumber();
+
+    </script>
+</body>
+</html>
+
+
+
+
+
